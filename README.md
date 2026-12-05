@@ -1,5 +1,7 @@
 # Prompt Injection Playbook
 
+[Visit Prompt Injection Playbook](https://iaramsri.github.io/Prompt-Injection-Playbook/)
+
 A static, dependency-free website that documents prompt injection the way a security team actually
 needs it: attack surface, technique taxonomy, engagement methodology, test payloads, defensive controls,
 research timeline, glossary, references.
