@@ -96,3 +96,5 @@ to be continuously current — treat the last entries as an update slot and appe
 
 Use it, fork it, strip the branding and put it inside your own security handbook. Attribution appreciated
 but not required.
+
+
