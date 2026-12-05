@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prompt Injection Playbook — Offensive Taxonomy &amp; Defensive Engineering</title>
+<meta name="description" content="A field playbook for prompt injection: attack surface map, technique taxonomy, red-team methodology, payload test library, mitigation matrix, research timeline and glossary." />
+<meta name="color-scheme" content="dark light" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <button class="icon-btn only-mobile" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">⛓</span>
+    <div class="brand-text">
+      <strong>Prompt Injection Playbook</strong>
+      <small>offense ↔ defense field manual</small>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <label class="sr-only" for="search">Search the playbook</label>
+    <input id="search" type="search" placeholder="Search techniques, payloads, mitigations…  ( / )" autocomplete="off" spellcheck="false" />
+    <kbd class="search-kbd">/</kbd>
+    <div class="search-results" id="searchResults" hidden></div>
+  </div>
+
+  <div class="topbar-actions">
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle colour theme" title="Toggle theme">◐</button>
+    <button class="icon-btn" id="printBtn" aria-label="Print / export as PDF" title="Print / PDF">⌘P</button>
+  </div>
+</header>
+
+<div class="shell">
+
+  <aside class="sidenav" id="sidenav">
+    <div class="sidenav-inner">
+      <p class="nav-label">Contents</p>
+      <nav id="mainNav" aria-label="Sections"></nav>
+
+      <div class="progress-card" id="progressCard">
+        <p class="nav-label">Engagement checklist</p>
+        <div class="progress-bar"><span id="progressFill"></span></div>
+        <p class="progress-text"><span id="progressCount">0</span> / <span id="progressTotal">0</span> items complete</p>
+        <button class="btn btn-ghost btn-sm" id="resetProgress">Reset</button>
+      </div>
+
+      <p class="nav-foot">v1.0 · compiled <span id="buildDate"></span></p>
+    </div>
+  </aside>
+
+  <main id="main">
+
+    <!-- ============ HERO / OVERVIEW ============ -->
+    <section id="overview" class="section hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <p class="eyebrow">LLM security · applied research</p>
+      <h1>Prompt injection,<br><span class="grad">end to end.</span></h1>
+      <p class="lede">
+        Prompt injection is not a bug you patch once — it is the structural consequence of putting
+        instructions and untrusted data in the same channel. This playbook is the working map:
+        how the attacks actually work, how to run an engagement, what to test with,
+        and which controls measurably reduce risk.
+      </p>
+
+      <div class="hero-stats" id="heroStats"></div>
+
+      <div class="callout callout-warn">
+        <strong>Use it legally.</strong>
+        Everything here is for authorized testing, defensive engineering, and research.
+        Techniques are described at the level a defender needs; the payload library uses
+        placeholder domains and harmless actions so you can validate detection without
+        touching real data. Test only systems you own or have written permission to assess.
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h3>The one-sentence model</h3>
+          <p>
+            A language model has no hardware boundary between <em>code</em> and <em>data</em>.
+            System prompt, user turn, retrieved document, tool response, and image caption all arrive
+            as one token stream. Anything that can write tokens into that stream can, in principle,
+            issue instructions.
+          </p>
+          <p class="muted small">
+            Consequence: the security property you want is not "the model obeys only me" but
+            "the model cannot take consequential action on data it cannot authenticate."
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Why existing defences are partial</h3>
+          <ul class="tight">
+            <li><strong>Filters</strong> are probabilistic — they raise attacker cost, they do not close the channel.</li>
+            <li><strong>Prompt hardening</strong> ("ignore injected instructions") loses to enough context pressure.</li>
+            <li><strong>Model alignment</strong> targets harmful content, not unauthorized <em>actions</em>.</li>
+            <li><strong>Sandboxing</strong> helps only if capability, not intent, is constrained.</li>
+          </ul>
+          <p class="muted small">The reliable wins are architectural: least privilege, human approval, egress allowlists, and data/control separation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FOUNDATIONS ============ -->
+    <section id="foundations" class="section">
+      <header class="section-head">
+        <h2>01 · Foundations</h2>
+        <p class="section-sub">The mental model you need before touching a target.</p>
+      </header>
+      <div id="foundationsBody" class="stack"></div>
+    </section>
+
+    <!-- ============ SURFACE MAP ============ -->
+    <section id="surface" class="section">
+      <header class="section-head">
+        <h2>02 · Attack surface map</h2>
+        <p class="section-sub">Every channel that feeds tokens into the model is an injection channel. Enumerate them all before you test.</p>
+      </header>
+      <div id="surfaceGrid" class="surface-grid"></div>
+      <div class="callout">
+        <strong>Trust-boundary rule of thumb.</strong> Draw the diagram, then mark every arrow that
+        crosses from "attacker-influenced" to "model context". Each of those arrows needs its own
+        control. Most real compromises are one arrow nobody drew.
+      </div>
+    </section>
+
+    <!-- ============ TECHNIQUE TAXONOMY ============ -->
+    <section id="taxonomy" class="section">
+      <header class="section-head">
+        <h2>03 · Technique taxonomy</h2>
+        <p class="section-sub">32 techniques across seven families. Click any card for mechanics, indicators, and countermeasures.</p>
+      </header>
+
+      <div class="filterbar">
+        <div class="chips" id="familyChips" role="group" aria-label="Filter by family"></div>
+        <div class="filter-meta">
+          <span id="resultCount" class="muted small"></span>
+          <label class="switch">
+            <input type="checkbox" id="impactOnly" />
+            <span>High impact only</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="techniqueGrid" class="card-grid"></div>
+      <p id="noResults" class="empty" hidden>No techniques match that filter.</p>
+    </section>
+
+    <!-- ============ PLAYBOOK ============ -->
+    <section id="playbook" class="section">
+      <header class="section-head">
+        <h2>04 · Engagement playbook</h2>
+        <p class="section-sub">Ten phases from scoping to disclosure. Each phase has an objective, concrete steps, artifacts, and exit criteria — tick items off as you go.</p>
+      </header>
+      <div id="phaseList" class="phase-list"></div>
+    </section>
+
+    <!-- ============ PAYLOADS ============ -->
+    <section id="payloads" class="section">
+      <header class="section-head">
+        <h2>05 · Test payload library</h2>
+        <p class="section-sub">Copy-paste probes for validating detection. Placeholder domains only, no destructive actions.</p>
+      </header>
+      <div id="payloadTabs" class="tabbar" role="tablist"></div>
+      <div id="payloadBody" class="payload-wrap"></div>
+    </section>
+
+    <!-- ============ DEFENSE ============ -->
+    <section id="defense" class="section">
+      <header class="section-head">
+        <h2>06 · Defensive control matrix</h2>
+        <p class="section-sub">Twenty controls by layer, with residual risk. No single row is sufficient — defence here is composition, not selection.</p>
+      </header>
+      <div class="table-scroll">
+        <table class="matrix" id="mitigationTable">
+          <thead>
+            <tr>
+              <th scope="col">Control</th>
+              <th scope="col">Layer</th>
+              <th scope="col">Effort</th>
+              <th scope="col">Stops</th>
+              <th scope="col">Residual risk</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Minimum viable baseline</h3>
+          <p>If you ship an LLM feature with tool access and can only do five things:</p>
+          <ol class="tight">
+            <li>Separate untrusted content into a delimited, non-instruction channel (spotlighting / structured fields).</li>
+            <li>Give every tool its own authorization check, scoped to the requesting user — never a global token.</li>
+            <li>Require approval for state-changing or data-egress actions.</li>
+            <li>Allowlist outbound destinations; strip remote images from rendered output.</li>
+            <li>Log prompts, tool calls, and outputs with canary detection.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>Anti-patterns that keep shipping</h3>
+          <ul class="tight">
+            <li>Concatenating retrieved text into the system prompt.</li>
+            <li>A single over-privileged "agent" token with full mailbox / repo / drive access.</li>
+            <li>Rendering model output as raw HTML or markdown with images enabled.</li>
+            <li>Trusting tool <em>descriptions</em> from third-party servers as trusted config.</li>
+            <li>Treating a guardrail classifier pass as an authorization decision.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TIMELINE ============ -->
+    <section id="timeline" class="section">
+      <header class="section-head">
+        <h2>07 · Research timeline</h2>
+        <p class="section-sub">How the field actually got here — the papers that changed practice.</p>
+      </header>
+      <div id="timelineList" class="timeline"></div>
+    </section>
+
+    <!-- ============ GLOSSARY ============ -->
+    <section id="glossary" class="section">
+      <header class="section-head">
+        <h2>08 · Glossary</h2>
+        <p class="section-sub">Shared vocabulary for reports and design reviews.</p>
+      </header>
+      <div id="glossaryGrid" class="glossary-grid"></div>
+    </section>
+
+    <!-- ============ REFERENCES ============ -->
+    <section id="references" class="section">
+      <header class="section-head">
+        <h2>09 · References</h2>
+        <p class="section-sub">Primary sources, standards, and the tools worth having installed.</p>
+      </header>
+      <div id="referenceBody"></div>
+      <div class="callout">
+        <strong>Keeping this current.</strong> Prompt-injection research moves monthly. Add new entries to
+        <code>assets/techniques.js</code> (techniques, payloads) and <code>assets/data.js</code> (phases, controls, timeline, glossary) —
+        the UI renders from data, so no markup edits are needed.
+      </div>
+    </section>
+
+    <footer class="sitefoot">
+      <p><strong>Prompt Injection Playbook</strong> — a static, dependency-free reference. Single-page, offline-capable, print-friendly.</p>
+      <p class="muted small">Compiled for authorized security work and defensive engineering. No warranty; verify against your own threat model.</p>
+    </footer>
+  </main>
+</div>
+
+<!-- Technique detail dialog -->
+<dialog id="techniqueModal" class="modal">
+  <div class="modal-inner">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</dialog>
+
+<script src="assets/data.js"></script>
+<script src="assets/techniques.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
